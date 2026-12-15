@@ -2,7 +2,7 @@
 # 每日金币任务（scripts/kgcoin.py 的 GitHub Actions 版）
 #
 # 触发方式：
-#   1. 定时：每天 UTC 16:05 = 北京时间 00:05（金币日常 00:00 重置后立即跑）
+#   1. 定时：每天 UTC 16:05 = 北京时间 00:05（金币日常 00:00 重置后立即跑） 
 #   2. 手动：Actions → 每日金币任务 → Run workflow，下拉选档位
 #
 # 首次使用前必须配置（仓库 Settings → Secrets and variables → Actions）：
