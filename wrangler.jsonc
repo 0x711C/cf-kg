@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "cf-kg",
+  "name": "kgcheckin",
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -20,7 +20,13 @@
   "kv_namespaces": [
     {
       "binding": "KG_KV",
-      "id": "b1b8f6708c8f48a8a82da328aec94e2f"
+      "id": "REPLACE_WITH_KV_NAMESPACE_ID"
     }
-  ]
+  ],
+  // 礼品兑换开关（也可在 Cloudflare Dashboard → Workers → Settings → Variables 修改）
+  //   默认 true：正常执行 svipExchange（豪华 VIP 兑换）和 coinExcharge（金币礼品兑换）
+  //   设为 "false" / "0" / "off" / "no"：跳过这两个兑换请求，只做任务不兑换
+  "vars": {
+    "EXCHANGE_ENABLED": "false"
+  }
 }
