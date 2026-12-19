@@ -26,6 +26,17 @@ const CRON_SVIP = '20 17 * * *'; // 北京 01:20 —— 豪华 VIP 5 档 + 金�
 const CRON_COIN = '40 18 * * *'; // 北京 02:40 —— 金币批次 B + 兑换
 const CRON_CHEST = '*/10 * * * *'; // 每 10 分钟 —— 宝箱 + 餐补
 
+/**
+ * 礼品兑换开关：读 Workers 环境变量 EXCHANGE_ENABLED。
+ * 默认（未设置或设 true）执行；设为 false / 0 / off / no 时跳过
+ * svipExchange（豪华 VIP 兑换）与 coinExcharge（金币礼品兑换）。
+ */
+function exchangeEnabled(env) {
+  const v = String(env?.EXCHANGE_ENABLED ?? '').trim().toLowerCase();
+  if (!v) return true;
+  return !['false', '0', 'off', 'no'].includes(v);
+}
+
 export default {
   /**
    * 定时任务 —— 按 cron 表达式分流
@@ -137,9 +148,10 @@ async function runStdDaily(env) {
   const date = beijingDate();
   const { logs, push } = logger();
   const coinState = ensureCoinDay(await getCoinState(env.KG_KV, listKind), date);
+  const exchangeOn = exchangeEnabled(env);
 
   // 1) 豪华 VIP：5 档任务攒 5000 币，能兑 3518（每周 1 次）就兑 1 天
-  const report = await runSvip(users, push);
+  const report = await runSvip(users, push, { exchangeEnabled: exchangeOn });
   if (report.needRefresh) {
     await env.KG_KV.put(listKind === 'std' ? 'userinfo_std' : 'userinfo', JSON.stringify(report.refreshedUsers));
     push('token 已刷新并写回存储');
@@ -169,6 +181,7 @@ async function runStdDaily(env) {
     targetDays: 2,
     svipDays,
     budget,
+    exchangeEnabled: exchangeOn,
   });
 
   await saveState(
@@ -207,6 +220,7 @@ async function runCoinBatchB(env) {
     date,
     targetDays: 2,
     budget,
+    exchangeEnabled: exchangeEnabled(env),
   });
 
   await saveCoinState(env.KG_KV, coinState, listKind);
@@ -234,6 +248,7 @@ async function runChestCron(env) {
       date,
       targetDays: 2,
       budget,
+      exchangeEnabled: exchangeEnabled(env),
     });
   }
 
@@ -546,7 +561,8 @@ async function handleManualCheckin(request, env, type) {
       if (type === 'std') {
         const date = beijingDate();
         const coinState = ensureCoinDay(await getCoinState(env.KG_KV, listKind), date);
-        const report = await runSvip(users, (m) => write(`${m}\n`));
+        const exchangeOn = exchangeEnabled(env);
+        const report = await runSvip(users, (m) => write(`${m}\n`), { exchangeEnabled: exchangeOn });
         if (report.needRefresh) {
           await env.KG_KV.put(
             listKind === 'std' ? 'userinfo_std' : 'userinfo',
@@ -577,6 +593,7 @@ async function handleManualCheckin(request, env, type) {
           targetDays: 2,
           svipDays,
           budget: manualBudget,
+          exchangeEnabled: exchangeOn,
         });
 
         await saveState(
