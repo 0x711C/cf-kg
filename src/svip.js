@@ -225,6 +225,17 @@ async function svipOne(user, log, opts = {}) {
       };
     }
 
+    // 环境变量开关：EXCHANGE_ENABLED 关闭时不执行 svipExchange（默认执行）
+    if (opts.exchangeEnabled === false) {
+      const msg = '已通过环境变量关闭兑换（EXCHANGE_ENABLED=false），跳过';
+      put('warn', msg);
+      return {
+        result: { ...base, status: '跳过', done, max: info.max, coins, error: msg },
+        user: cur,
+        needRefresh,
+      };
+    }
+
     put('info', `正在兑换（需要 ${detail.coins} 币）`);
     const exchange = parseExchange(await svipExchange(cur, device, detail.coins, info.giftId));
     if (!exchange.ok) {
