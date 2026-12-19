@@ -363,6 +363,12 @@ export async function runExchange(users, log = () => {}, opts = {}) {
   const svipDays = opts.svipDays || {};
   const summary = { date, target, days: 0, coinsSpent: 0, orders: [], accounts: [] };
 
+  // 环境变量开关：EXCHANGE_ENABLED 关闭时不执行 coinExcharge（默认执行）
+  if (opts.exchangeEnabled === false) {
+    log('[兑换] 已通过环境变量关闭兑换（EXCHANGE_ENABLED=false），跳过');
+    return summary;
+  }
+
   for (const user of users) {
     const nick = displayName(user);
     const device = deriveDevice(user);
